@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Catalog — School Files</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0A0C10;
+    --surface: #12151C;
+    --surface-2: #1A1E28;
+    --border: #262B36;
+    --border-soft: #1D212B;
+    --text: #E7E9EE;
+    --text-dim: #7C8392;
+    --text-faint: #4A5160;
+    --accent: #7C6CFF;
+    --accent-bright: #9C8FFF;
+    --accent-glow: rgba(124, 108, 255, 0.25);
+    --success: #2FE0A8;
+    --danger: #FF5C7A;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background:
+      radial-gradient(circle at 50% 0%, rgba(124,108,255,0.10) 0%, transparent 45%),
+      var(--bg);
+    background-attachment: fixed;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+  }
+
+  h1, h2, h3 { font-family: 'JetBrains Mono', monospace; margin: 0; }
+
+  a { color: inherit; }
+
+  ::selection { background: var(--accent-glow); color: var(--text); }
+
+  /* ===== Header ===== */
+  header {
+    padding: 64px 24px 44px;
+    text-align: center;
+    border-bottom: 1px solid var(--border-soft);
+    position: relative;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent-bright);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    padding: 6px 14px;
+    border-radius: 99px;
+    margin-bottom: 22px;
+  }
+
+  .eyebrow .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--success);
+    box-shadow: 0 0 8px var(--success);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  header h1 {
+    font-size: clamp(2.4rem, 5.5vw, 3.8rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    background: linear-gradient(180deg, #FFFFFF 0%, #B8BCC8 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  header p.sub {
+    margin-top: 14px;
+    color: var(--text-dim);
+    font-size: 15px;
+    max-width: 480px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.6;
+    font-family: 'Inter', sans-serif;
+  }
+
+  /* ===== Layout ===== */
+  main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 56px 24px 100px;
+  }
+
+  section { margin-bottom: 60px; }
+
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+
+  .section-label .tag {
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--surface-2);
+    color: var(--accent-bright);
+    border: 1px solid var(--border);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 5px 10px;
+    border-radius: 4px;
+  }
+
+  .section-label h2 { font-size: 1.25rem; font-weight: 600; color: var(--text); }
+
+  .section-label .rule {
+    flex: 1;
+    height: 1px;
+    background: var(--border-soft);
+  }
+
+  /* ===== Upload card ===== */
+  .upload-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    position: relative;
+  }
+
+  .upload-card::before {
+    content: "$ upload --target=class-shelf";
+    position: absolute;
+    top: -11px;
+    left: 22px;
+    background: var(--bg);
+    padding: 0 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    color: var(--text-faint);
+  }
+
+  .drop-zone {
+    border: 1.5px dashed var(--border);
+    border-radius: 8px;
+    padding: 40px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.18s ease, background 0.18s ease, transform 0.1s ease;
+    background: var(--surface-2);
+  }
+
+  .drop-zone:hover {
+    border-color: var(--accent);
+    background: rgba(124, 108, 255, 0.06);
+  }
+  .drop-zone.dragover {
+    border-color: var(--accent-bright);
+    background: var(--accent-glow);
+    transform: scale(1.005);
+  }
+
+  .drop-zone strong {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    font-size: 1rem;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+  .drop-zone span { font-size: 13px; color: var(--text-dim); font-family: 'Inter', sans-serif; }
+
+  #file-input { display: none; }
+
+  .upload-meta {
+    margin-top: 16px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 13px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text-dim);
+  }
+
+  .upload-meta.visible { display: flex; }
+
+  button {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    font-size: 12.5px;
+    letter-spacing: 0.02em;
+    border: 1px solid transparent;
+    background: var(--accent);
+    color: #0A0C10;
+    padding: 10px 18px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: transform 0.08s ease, box-shadow 0.15s ease, background 0.15s ease;
+  }
+
+  button:hover {
+    background: var(--accent-bright);
+    box-shadow: 0 0 0 4px var(--accent-glow);
+    transform: translateY(-1px);
+  }
+  button:active { transform: translateY(0); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
+
+  button.ghost {
+    background: transparent;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+  }
+  button.ghost:hover {
+    background: var(--surface-2);
+    color: var(--text);
+    box-shadow: none;
+  }
+
+  .progress-track {
+    margin-top: 14px;
+    height: 5px;
+    background: var(--surface-2);
+    border-radius: 99px;
+    overflow: hidden;
+    display: none;
+  }
+  .progress-track.visible { display: block; }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-bright));
+    box-shadow: 0 0 10px var(--accent-glow);
+    transition: width 0.2s ease;
+  }
+
+  .status-line {
+    margin-top: 10px;
+    font-size: 12.5px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text-dim);
+    min-height: 16px;
+  }
+  .status-line.error { color: var(--danger); }
+  .status-line.success { color: var(--success); }
+
+  /* ===== Catalog ===== */
+  .catalog {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 14px;
+  }
+
+  .file-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 18px 16px;
+    position: relative;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .file-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35), 0 0 0 1px var(--accent-glow);
+  }
+
+  .file-card .index-no {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--text-faint);
+    letter-spacing: 0.06em;
+  }
+
+  .file-card .fname {
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 0.98rem;
+    margin: 8px 0 4px;
+    word-break: break-word;
+    line-height: 1.35;
+    color: var(--text);
+  }
+
+  .file-card .fmeta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-bottom: 14px;
+  }
+
+  .file-card .actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .file-card .download-btn {
+    flex: 1;
+    text-align: center;
+    text-decoration: none;
+    font-size: 11px;
+    padding: 8px 10px;
+  }
+
+  .file-card .delete-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--danger);
+    padding: 8px 10px;
+    font-size: 11px;
+  }
+  .file-card .delete-btn:hover {
+    background: rgba(255, 92, 122, 0.1);
+    border-color: var(--danger);
+    box-shadow: none;
+  }
+
+  .empty-state {
+    border: 1.5px dashed var(--border);
+    border-radius: 10px;
+    padding: 48px 20px;
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 13px;
+    grid-column: 1 / -1;
+  }
+
+  .empty-state strong {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text);
+    font-size: 1.05rem;
+    margin-bottom: 6px;
+  }
+
+  footer {
+    text-align: center;
+    padding: 28px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-faint);
+    border-top: 1px solid var(--border-soft);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="eyebrow"><span class="dot"></span>E-LIBRARY</span>
+  <h2>OAMEN OSEMUDIAME EMMANUEL / 2023-12270</h2>
+  <p class="sub">A shared drive for school files. Drop something in, or pull something out.</p>
+</header>
+
+<main>
+  <section>
+    <div class="section-label">
+      <span class="tag">01</span>
+      <h2>Add a file</h2>
+      <div class="rule"></div>
+    </div>
+
+    <div class="upload-card">
+      <div class="drop-zone" id="drop-zone">
+        <strong>Drop a file here, or click to browse</strong>
+        <span>Any file type · stored for the whole class to see</span>
+      </div>
+      <input type="file" id="file-input">
+
+      <div class="upload-meta" id="upload-meta">
+        <span id="picked-name">—</span>
+        <div style="display:flex; gap:8px;">
+          <button id="upload-btn">Upload</button>
+          <button class="ghost" id="cancel-btn">Clear</button>
+        </div>
+      </div>
+
+      <div class="progress-track" id="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <div class="status-line" id="status-line"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label">
+      <span class="tag">02</span>
+      <h2>Browse the shelf</h2>
+      <div class="rule"></div>
+    </div>
+
+    <div class="catalog" id="catalog">
+      <div class="empty-state">
+        <strong>Loading catalog...</strong>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>built for a school project · powered by node.js & render</footer>
+
+<script>
+  const uploadBtn = document.getElementById("upload-btn");
+  const dropZone = document.getElementById("drop-zone");
+  const fileInput = document.getElementById("file-input");
+  const uploadMeta = document.getElementById("upload-meta");
+  const pickedName = document.getElementById("picked-name");
+  const cancelBtn = document.getElementById("cancel-btn");
+  const progressTrack = document.getElementById("progress-track");
+  const progressFill = document.getElementById("progress-fill");
+  const statusLine = document.getElementById("status-line");
+  const catalog = document.getElementById("catalog");
+
+  let selectedFile = null;
+
+  // Load catalog on start
+  fetchCatalog();
+
+  dropZone.addEventListener("click", () => fileInput.click());
+  dropZone.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    dropZone.classList.add("dragover");
+  });
+  dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+  dropZone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dropZone.classList.remove("dragover");
+    if (e.dataTransfer.files.length) selectFile(e.dataTransfer.files[0]);
+  });
+
+  fileInput.addEventListener("change", () => {
+    if (fileInput.files.length) selectFile(fileInput.files[0]);
+  });
+
+  function selectFile(file) {
+    selectedFile = file;
+    pickedName.textContent = `${file.name} · ${formatSize(file.size)}`;
+    uploadMeta.classList.add("visible");
+    statusLine.textContent = "";
+    statusLine.className = "status-line";
+  }
+
+  cancelBtn.addEventListener("click", () => {
+    selectedFile = null;
+    fileInput.value = "";
+    uploadMeta.classList.remove("visible");
+    statusLine.textContent = "";
+  });
+
+  uploadBtn.addEventListener("click", () => {
+    if (!selectedFile) return;
+    uploadFile(selectedFile);
+  });
+
+  function formatSize(bytes) {
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+    return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+  }
+
+  async function uploadFile(file) {
+    uploadBtn.disabled = true;
+    progressTrack.classList.add("visible");
+    progressFill.style.width = "50%"; // Fake progress for fetch API
+    statusLine.textContent = "Uploading…";
+    statusLine.className = "status-line";
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    try {
+      const response = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData
+      });
+
+      if (!response.ok) throw new Error("Upload failed");
+
+      progressFill.style.width = "100%";
+      statusLine.textContent = "Uploaded ✓";
+      statusLine.className = "status-line success";
+      
+      setTimeout(() => {
+        progressTrack.classList.remove("visible");
+        progressFill.style.width = "0%";
+        uploadMeta.classList.remove("visible");
+        selectedFile = null;
+        fileInput.value = "";
+        fetchCatalog(); // Refresh the grid
+      }, 1000);
+
+    } catch (err) {
+      statusLine.textContent = err.message;
+      statusLine.className = "status-line error";
+    } finally {
+      uploadBtn.disabled = false;
+    }
+  }
+
+  async function fetchCatalog() {
+    try {
+      const res = await fetch('/api/files');
+      const files = await res.json();
+      
+      if (files.length === 0) {
+        catalog.innerHTML = `
+          <div class="empty-state">
+            <strong>No files yet.</strong>
+            Files uploaded above will show up here for everyone.
+          </div>`;
+        return;
+      }
+
+      catalog.innerHTML = "";
+      let i = files.length;
+      
+      files.forEach(f => {
+        const card = document.createElement("div");
+        card.className = "file-card";
+        const dateStr = new Date(f.uploadedAt).toLocaleDateString();
+        
+        card.innerHTML = `
+          <div class="index-no">#${String(i).padStart(3, "0")} ${dateStr}</div>
+          <div class="fname">${escapeHtml(f.name)}</div>
+          <div class="fmeta">${formatSize(f.size)}</div>
+          <div class="actions">
+            <a class="download-btn" href="${f.url}" target="_blank" rel="noopener"><button style="width:100%;">Download</button></a>
+            <button class="delete-btn" data-id="${f.id}">✕</button>
+          </div>
+        `;
+        catalog.appendChild(card);
+        i--;
+      });
+
+      document.querySelectorAll(".delete-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          if (!confirm("Remove this file from the shelf?")) return;
+          await fetch(`/api/files/${btn.dataset.id}`, { method: 'DELETE' });
+          fetchCatalog();
+        });
+      });
+
+    } catch (e) {
+      console.error("Failed to load catalog", e);
+      catalog.innerHTML = `<div class="empty-state error">Failed to connect to backend server.</div>`;
+    }
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement("div");
+    div.textContent = str;
+    return div.innerHTML;
+  }
+</script>
+</body>
+</html>
